@@ -55,6 +55,22 @@ class HomeAuthenticationTest extends TestCase
 
     public function test_authenticated_user_can_open_profile_dashboard(): void
     {
+        config([
+            'database.default' => 'sqlite',
+            'database.connections.sqlite.database' => ':memory:',
+        ]);
+        DB::purge('sqlite');
+        DB::setDefaultConnection('sqlite');
+
+        Schema::create('borrowings', function ($table) {
+            $table->id();
+            $table->unsignedBigInteger('book_id');
+            $table->unsignedBigInteger('user_id');
+            $table->timestamp('borrowed_at');
+            $table->timestamp('returned_at')->nullable();
+            $table->timestamps();
+        });
+
         $user = new User([
             'name' => 'Roseif',
             'email' => 'roseif@example.test',

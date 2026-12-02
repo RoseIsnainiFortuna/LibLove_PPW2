@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Book extends Model
 {
@@ -26,4 +27,14 @@ class Book extends Model
         'deskripsi',
         'gambar',
     ];
+
+    public function borrowings(): HasMany
+    {
+        return $this->hasMany(Borrowing::class);
+    }
+
+    public function activeBorrowing(): HasMany
+    {
+        return $this->borrowings()->whereNull('returned_at');
+    }
 }

@@ -1809,6 +1809,34 @@ a {
     font-size: 12px;
     font-weight: 800;
 }
+.catalog-borrow-form {
+    margin: 12px 0 0;
+}
+.catalog-borrow-button {
+    display: flex;
+    width: 100%;
+    min-height: 38px;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 6px;
+    background: var(--love-choco);
+    color: #fff8df;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .18s, transform .18s;
+}
+.catalog-borrow-button:hover {
+    transform: translateY(-1px);
+    background: #5a3f3d;
+    color: #fff8df;
+}
+.catalog-borrow-button:focus-visible {
+    outline: 3px solid rgba(49, 86, 107, .3);
+    outline-offset: 2px;
+}
 .catalog-book-actions {
     margin-top: 12px;
 }
@@ -1975,12 +2003,15 @@ a {
     gap: 20px;
 }
 .profile-overview-card,
-.profile-settings-panel {
+.profile-settings-panel,
+.profile-loans-panel {
     border: 1px solid var(--love-line);
     border-radius: 10px;
     background: #fffdf8;
 }
 .profile-overview-card {
+    grid-column: 1;
+    grid-row: 1 / span 2;
     display: flex;
     min-height: 350px;
     flex-direction: column;
@@ -2042,7 +2073,55 @@ a {
     color: #fff8df;
 }
 .profile-settings-panel {
+    grid-column: 2;
     padding: 20px 22px 5px;
+}
+.profile-loans-panel {
+    grid-column: 2;
+    padding: 20px 22px 5px;
+}
+.profile-loan-count {
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: #edf4f7;
+    color: var(--love-blue-deep);
+    font-size: 10px;
+    font-weight: 700;
+}
+.profile-loan-row {
+    display: flex;
+    min-height: 70px;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid #f0ece5;
+}
+.profile-loan-row:last-child {
+    border-bottom: 0;
+}
+.profile-loan-icon {
+    display: grid;
+    width: 36px;
+    height: 44px;
+    flex: 0 0 36px;
+    place-items: center;
+    border-radius: 3px 7px 7px 3px;
+    background: var(--love-blue);
+    color: var(--love-choco);
+    font-size: 18px;
+}
+.profile-loan-row .status {
+    flex-shrink: 0;
+    margin: 0;
+    font-size: 10px;
+}
+.profile-loans-empty {
+    margin: 18px 0;
+    color: var(--love-muted);
+    font-size: 12px;
+}
+.profile-loans-empty a {
+    color: var(--love-blue-deep);
+    font-weight: 700;
 }
 .profile-settings-heading {
     padding: 3px 0 15px;
@@ -2275,6 +2354,12 @@ a {
     }
     .profile-workspace {
         grid-template-columns: 1fr;
+    }
+    .profile-overview-card,
+    .profile-loans-panel,
+    .profile-settings-panel {
+        grid-column: 1;
+        grid-row: auto;
     }
     .profile-overview-card {
         min-height: 290px;

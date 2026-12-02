@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\GoogleController;
 use App\Http\Controllers\BookController;
+use App\Http\Controllers\BorrowingController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Admin\Auth\LoginController as AdminLoginController;
 use Illuminate\Support\Facades\Route;
@@ -19,7 +20,14 @@ Route::get('/about', function () {
 })->name('about');
 
 Route::get('/profile', function () {
-    return view('profile');
+    $borrowings = request()->user()
+        ->borrowings()
+        ->with('book')
+        ->whereNull('returned_at')
+        ->latest('borrowed_at')
+        ->get();
+
+    return view('profile', compact('borrowings'));
 })->middleware('auth')->name('profile');
 
 Route::get('/dashboard', function () {
@@ -44,6 +52,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
 });
 
 Route::get('/katalog', [BookController::class, 'index'])->name('buku.index');
+
+Route::post('/buku/{book}/pinjam', [BorrowingController::class, 'store'])
+    ->middleware('auth')
+    ->name('buku.pinjam');
 
 Route::get('/buku/search', [BookController::class, 'search'])->name('buku.search');
 

@@ -107,6 +107,10 @@ class BookController extends Controller
         }
         $book->update($data);
 
+        if ($data['status'] === 'Tersedia') {
+            $book->activeBorrowing()->update(['returned_at' => now()]);
+        }
+
         return redirect('/katalog')->with('success', 'Data buku berhasil diperbarui.');
     }
 

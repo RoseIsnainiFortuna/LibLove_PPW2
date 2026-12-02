@@ -106,6 +106,18 @@
                         <span class="status {{ $book->status === 'Tersedia' ? 'available' : 'borrowed' }}">{{ $book->status }}</span>
                         <span class="book-price">Rp {{ number_format($book->harga, 0, ',', '.') }}</span>
                     </div>
+                    @if ($book->status === 'Tersedia')
+                        @auth
+                            @if (auth()->user()->role === 'user')
+                                <form action="{{ route('buku.pinjam', $book) }}" method="POST" class="catalog-borrow-form">
+                                    @csrf
+                                    <button type="submit" class="catalog-borrow-button">Pinjam buku</button>
+                                </form>
+                            @endif
+                        @else
+                            <a href="{{ url('/login') }}" class="catalog-borrow-button">Login untuk meminjam</a>
+                        @endauth
+                    @endif
                     @if (auth()->check() && auth()->user()->role === 'admin')
                         <div class="book-actions catalog-book-actions">
                             <a href="{{ route('buku.edit', $book->id) }}" class="btn btn-edit">Edit</a>

@@ -16,6 +16,30 @@
         <a href="{{ route('buku.index') }}" class="profile-explore-link">Jelajahi katalog <span aria-hidden="true">→</span></a>
     </div>
 
+    @if (auth()->user()->role === 'user')
+        <div class="profile-loans-panel">
+            <div class="profile-settings-heading">
+                <div>
+                    <span class="catalog-eyebrow">KOLEKSI YANG DIPINJAM</span>
+                    <h2>Peminjaman saya</h2>
+                </div>
+                <span class="profile-loan-count">{{ $borrowings->count() }} buku</span>
+            </div>
+            @forelse ($borrowings as $borrowing)
+                <div class="profile-loan-row">
+                    <span class="profile-loan-icon" aria-hidden="true">▤</span>
+                    <span class="profile-setting-copy">
+                        <strong>{{ $borrowing->book->judul }}</strong>
+                        <small>{{ $borrowing->book->penulis }} · Dipinjam {{ $borrowing->borrowed_at->format('d/m/Y') }}</small>
+                    </span>
+                    <span class="status borrowed">Dipinjam</span>
+                </div>
+            @empty
+                <p class="profile-loans-empty">Belum ada buku yang dipinjam. <a href="{{ route('buku.index') }}">Jelajahi katalog</a></p>
+            @endforelse
+        </div>
+    @endif
+
     <div class="profile-settings-panel" id="settings">
         <div class="profile-settings-heading">
             <div>
