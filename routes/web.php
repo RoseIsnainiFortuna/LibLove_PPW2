@@ -1,0 +1,64 @@
+<?php
+
+use App\Http\Controllers\GoogleController;
+use App\Http\Controllers\BookController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Admin\Auth\LoginController as AdminLoginController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', function () {
+    return view('Home');
+})->name('home');
+
+Route::get('/home', function () {
+    return redirect()->route('home');
+});
+
+Route::get('/about', function () {
+    return view('about');
+})->name('about');
+
+Route::get('/profile', function () {
+    return view('profile');
+})->middleware('auth')->name('profile');
+
+Route::get('/dashboard', function () {
+    return redirect()->route('profile');
+})
+    ->middleware('auth')
+    ->name('dashboard');
+
+Route::post('/notifikasi/baca-semua', [DashboardController::class, 'bacaSemua'])
+    ->middleware('auth')
+    ->name('notifikasi.baca');
+
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::get('/login', [AdminLoginController::class, 'create'])->name('login');
+    Route::post('/login', [AdminLoginController::class, 'store'])->middleware('throttle:login');
+
+    Route::middleware(['auth', 'admin'])->group(function () {
+        Route::get('/', function () {
+            return view('admin.dashboard');
+        })->name('dashboard');
+    });
+});
+
+Route::get('/katalog', [BookController::class, 'index'])->name('buku.index');
+
+Route::get('/buku/search', [BookController::class, 'search'])->name('buku.search');
+
+Route::middleware(['auth', 'admin'])->group(function () {
+    Route::get('/buku/create', [BookController::class, 'create'])->name('buku.create');
+    Route::post('/buku', [BookController::class, 'store'])->name('buku.store');
+    Route::get('/buku/{book}/edit', [BookController::class, 'edit'])->name('buku.edit');
+    Route::put('/buku/{book}', [BookController::class, 'update'])->name('buku.update');
+    Route::delete('/buku/{id}', [BookController::class, 'destroy'])->name('buku.destroy');
+});
+
+Route::middleware('guest')->group(function () {
+    Route::get('/auth/google', [GoogleController::class, 'redirect'])
+        ->name('google.redirect');
+
+    Route::get('/auth/google/callback', [GoogleController::class, 'callback'])
+        ->name('google.callback');
+});
