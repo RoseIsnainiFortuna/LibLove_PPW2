@@ -130,6 +130,66 @@ class BookBorrowingTest extends TestCase
         $this->assertSame(0, Borrowing::count());
     }
 
+    public function test_member_can_return_their_borrowed_book_and_make_it_available_again(): void
+    {
+        $member = User::create([
+            'name' => 'Anggota',
+            'email' => 'member@example.test',
+            'role' => 'user',
+        ]);
+        $book = $this->createBook('Dipinjam');
+        $borrowing = Borrowing::create([
+            'book_id' => $book->id,
+            'user_id' => $member->id,
+            'borrowed_at' => now()->subDay(),
+        ]);
+
+        $this->actingAs($member)
+            ->post(route('peminjaman.kembalikan', $borrowing))
+            ->assertRedirect(route('profile'))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('books', [
+            'id' => $book->id,
+            'status' => 'Tersedia',
+        ]);
+        $this->assertDatabaseMissing('borrowings', [
+            'id' => $borrowing->id,
+            'returned_at' => null,
+        ]);
+
+        $this->get(route('buku.index'))
+            ->assertOk()
+            ->assertSeeText('Pinjam buku');
+    }
+
+    public function test_member_cannot_return_another_members_loan(): void
+    {
+        $owner = User::create([
+            'name' => 'Pemilik pinjaman',
+            'email' => 'owner@example.test',
+            'role' => 'user',
+        ]);
+        $otherMember = User::create([
+            'name' => 'Anggota lain',
+            'email' => 'other@example.test',
+            'role' => 'user',
+        ]);
+        $book = $this->createBook('Dipinjam');
+        $borrowing = Borrowing::create([
+            'book_id' => $book->id,
+            'user_id' => $owner->id,
+            'borrowed_at' => now()->subDay(),
+        ]);
+
+        $this->actingAs($otherMember)
+            ->post(route('peminjaman.kembalikan', $borrowing))
+            ->assertNotFound();
+
+        $this->assertSame('Dipinjam', $book->fresh()->status);
+        $this->assertNull($borrowing->fresh()->returned_at);
+    }
+
     private function createBook(string $status): Book
     {
         return Book::create([

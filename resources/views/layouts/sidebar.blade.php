@@ -6,6 +6,14 @@
 
     <p class="workspace-nav-label">MENU</p>
     <nav class="workspace-nav" aria-label="Navigasi utama">
+        @auth
+            @if (auth()->user()->role === 'admin')
+                <a href="{{ route('admin.dashboard') }}" class="workspace-nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
+                    <span class="workspace-nav-icon" aria-hidden="true">▦</span>
+                    <span>Dashboard Admin</span>
+                </a>
+            @endif
+        @endauth
         <a href="{{ route('home') }}" class="workspace-nav-link {{ request()->routeIs('home') ? 'active' : '' }}">
             <span class="workspace-nav-icon" aria-hidden="true">⌂</span>
             <span>Home</span>

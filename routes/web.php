@@ -5,6 +5,7 @@ use App\Http\Controllers\BookController;
 use App\Http\Controllers\BorrowingController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Admin\Auth\LoginController as AdminLoginController;
+use App\Models\Book;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -46,7 +47,19 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
     Route::middleware(['auth', 'admin'])->group(function () {
         Route::get('/', function () {
-            return view('admin.dashboard');
+            $totalBuku = Book::count();
+            $bukuTersedia = Book::where('status', 'Tersedia')->count();
+            $bukuDipinjam = Book::where('status', 'Dipinjam')->count();
+            $totalKategori = Book::query()->distinct()->count('kategori');
+            $bukuTerbaru = Book::query()->latest()->limit(5)->get();
+
+            return view('admin.dashboard', compact(
+                'totalBuku',
+                'bukuTersedia',
+                'bukuDipinjam',
+                'totalKategori',
+                'bukuTerbaru'
+            ));
         })->name('dashboard');
     });
 });
@@ -56,6 +69,10 @@ Route::get('/katalog', [BookController::class, 'index'])->name('buku.index');
 Route::post('/buku/{book}/pinjam', [BorrowingController::class, 'store'])
     ->middleware('auth')
     ->name('buku.pinjam');
+
+Route::post('/peminjaman/{borrowing}/kembalikan', [BorrowingController::class, 'return'])
+    ->middleware('auth')
+    ->name('peminjaman.kembalikan');
 
 Route::get('/buku/search', [BookController::class, 'search'])->name('buku.search');
 

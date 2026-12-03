@@ -80,6 +80,7 @@ class HomeAuthenticationTest extends TestCase
             ->get('/profile')
             ->assertOk()
             ->assertSeeText('Dashboard Akun')
+            ->assertSeeText('Anggota LibLove')
             ->assertSeeText('Roseif')
             ->assertSeeText('roseif@example.test');
     }
@@ -120,6 +121,8 @@ class HomeAuthenticationTest extends TestCase
     public function test_admin_login_authenticates_admin_and_rejects_regular_users(): void
     {
         $this->createUsersTable();
+        $this->createBooksTable();
+        $this->createBorrowingsTable();
 
         User::factory()->create([
             'email' => 'admin@example.test',
@@ -151,7 +154,15 @@ class HomeAuthenticationTest extends TestCase
 
         $this->get('/admin')
             ->assertOk()
-            ->assertSeeText('Dashboard Admin');
+            ->assertSeeText('Dashboard Admin')
+            ->assertSeeText('Admin LibLove')
+            ->assertSeeText('Total koleksi buku')
+            ->assertSeeText('Buku terbaru');
+
+        $this->get('/profile')
+            ->assertOk()
+            ->assertSeeText('Admin LibLove')
+            ->assertDontSeeText('Anggota LibLove');
     }
 
     public function test_only_admins_can_open_book_management_routes(): void
@@ -190,6 +201,35 @@ class HomeAuthenticationTest extends TestCase
             $table->string('google_id')->nullable()->unique();
             $table->string('avatar')->nullable();
             $table->string('role')->default('user');
+            $table->timestamps();
+        });
+    }
+
+    private function createBooksTable(): void
+    {
+        Schema::create('books', function ($table) {
+            $table->id();
+            $table->string('judul');
+            $table->string('penulis');
+            $table->string('kategori');
+            $table->unsignedSmallInteger('tahun')->nullable();
+            $table->date('tgl_terbit')->nullable();
+            $table->decimal('harga', 10, 2)->default(0);
+            $table->string('status')->default('Tersedia');
+            $table->text('deskripsi')->nullable();
+            $table->string('gambar')->nullable();
+            $table->timestamps();
+        });
+    }
+
+    private function createBorrowingsTable(): void
+    {
+        Schema::create('borrowings', function ($table) {
+            $table->id();
+            $table->unsignedBigInteger('book_id');
+            $table->unsignedBigInteger('user_id');
+            $table->timestamp('borrowed_at');
+            $table->timestamp('returned_at')->nullable();
             $table->timestamps();
         });
     }

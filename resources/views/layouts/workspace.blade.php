@@ -19,7 +19,7 @@
                         {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
                     </span>
                     <span class="workspace-user-copy">
-                        <small>Anggota LibLove</small>
+                        <small>{{ auth()->user()->role === 'admin' ? 'Admin LibLove' : 'Anggota LibLove' }}</small>
                         <strong>{{ auth()->user()->name }}</strong>
                     </span>
                     <span class="workspace-user-chevron" aria-hidden="true">⌄</span>

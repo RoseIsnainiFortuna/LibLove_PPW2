@@ -12,7 +12,7 @@
         </div>
         <h2>{{ auth()->user()->name }}</h2>
         <p>{{ auth()->user()->email }}</p>
-        <span class="profile-member-badge">Anggota LibLove</span>
+        <span class="profile-member-badge">{{ auth()->user()->role === 'admin' ? 'Admin LibLove' : 'Anggota LibLove' }}</span>
         <a href="{{ route('buku.index') }}" class="profile-explore-link">Jelajahi katalog <span aria-hidden="true">→</span></a>
     </div>
 
@@ -33,6 +33,10 @@
                         <small>{{ $borrowing->book->penulis }} · Dipinjam {{ $borrowing->borrowed_at->format('d/m/Y') }}</small>
                     </span>
                     <span class="status borrowed">Dipinjam</span>
+                    <form method="POST" action="{{ route('peminjaman.kembalikan', $borrowing) }}" class="profile-return-form">
+                        @csrf
+                        <button type="submit" class="profile-return-button">Kembalikan</button>
+                    </form>
                 </div>
             @empty
                 <p class="profile-loans-empty">Belum ada buku yang dipinjam. <a href="{{ route('buku.index') }}">Jelajahi katalog</a></p>
